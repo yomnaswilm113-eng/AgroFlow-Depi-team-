@@ -1,0 +1,8 @@
+page,claim,text_r,heatmap_r,diff,status,review_note
+32,Nitrogen–Potassium,0.75,0.75,0.0,OK,Consistent
+32,pH–Potassium,0.4,-0.23,0.63,MISMATCH,Section prose conflicts with Fig. 8 matrix; verify against original data
+32,Temperature–Yield,0.46,0.46,0.0,OK,Consistent
+32,Rainfall–Yield,-0.23,-0.48,0.25,MISMATCH,Section prose conflicts with Fig. 8 matrix; verify against original data
+32,Light_Intensity–Potassium,0.58,0.58,0.0,OK,Consistent
+34,Soil_Type–Yield,0.49,0.49,0.0,OK,Consistent
+40,Rainfall–Yield (Sec. 3.3),-0.48,-0.48,0.0,OK,Consistent

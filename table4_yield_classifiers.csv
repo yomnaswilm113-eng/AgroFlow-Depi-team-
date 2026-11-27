@@ -1,0 +1,8 @@
+,accuracy
+GaussianNB,0.9955
+LightGBM,0.9935
+Random Forest,0.9932
+XGBoost,0.9928
+TabNet,0.9923
+GradientBoosting,0.9918
+FT-Transformer,0.9789

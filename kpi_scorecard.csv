@@ -1,0 +1,11 @@
+KPI,Target (Sec.1.4),Reported result in PDF,Status
+Disease detection accuracy,>90%,97.8% (p.72 narrative); 97.5% (Table 5); 96.9% (p.47 and p.81/85),REPORTED - CONFLICT
+Yield forecasting R² > 0.85,>0.85,"Not reported as measured yield-regression result; matrix-derived R²=0.783 is an estimate, not model validation",NOT EVIDENCED
+Irrigation prediction error,within ±10%,No irrigation result reported,NOT EVIDENCED
+Fertilization recommendation accuracy,>85%,No result reported,NOT EVIDENCED
+Communication reliability,>=95%,No measurement reported,NOT EVIDENCED
+Data packet loss,<5%,No measurement reported,NOT EVIDENCED
+Mobile disease-detection time,<5 s,78 ms (cls) / 156 ms (cls+seg) on GPU – not end-to-end on mobile,PARTIAL
+Dashboard query response,<2 s,No measurement reported,NOT EVIDENCED
+User satisfaction,>80%,No survey result reported,NOT EVIDENCED
+Smart-contract reliability,100%,No test result reported,NOT EVIDENCED

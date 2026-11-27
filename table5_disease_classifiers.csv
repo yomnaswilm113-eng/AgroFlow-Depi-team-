@@ -1,0 +1,5 @@
+,accuracy
+VGG16,0.975
+VGG,0.952
+ResNet50,0.938
+CNN,0.932

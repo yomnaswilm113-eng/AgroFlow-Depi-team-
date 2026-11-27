@@ -1,0 +1,33 @@
+{
+  "transcription_max_asymmetry": 0.0,
+  "min_eigenvalue": 0.008123660756885965,
+  "R2_yield_weather_only": 0.445,
+  "R2_yield_soil_only": 0.417,
+  "R2_yield_weather_plus_soil": 0.783,
+  "partial_r_rainfall_yield": -0.472,
+  "partial_r_temperature_yield": 0.375,
+  "VIF_ratio_features": {
+    "N_Ratio": 20.2,
+    "P_Ratio": 32.3,
+    "K_Ratio": 4.8
+  },
+  "table4_yield_classifiers": {
+    "mean": 0.9911,
+    "std": 0.0055,
+    "range": 0.0166,
+    "best": "GaussianNB",
+    "worst": "FT-Transformer"
+  },
+  "table5_disease_classifiers": {
+    "mean": 0.9492,
+    "std": 0.0191,
+    "range": 0.043,
+    "best": "VGG16",
+    "worst": "CNN"
+  },
+  "kpi_status_counts": {
+    "NOT EVIDENCED": 8,
+    "REPORTED - CONFLICT": 1,
+    "PARTIAL": 1
+  }
+}

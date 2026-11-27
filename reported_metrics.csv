@@ -1,0 +1,11 @@
+Reported metric,Value
+Segmentation mean IoU,0.887
+Dice coefficient,0.92
+Severity vs expert R²,0.94
+ROC-AUC (min),0.976
+ROC-AUC (max),0.995
+Pesticide use reduction,0.34
+Scouting labour reduction,0.67
+"Early detection lead (days, min–max)",4–7
+Generalisation drop (other regions),4–5%
+Peak training accuracy (epoch 8),0.965

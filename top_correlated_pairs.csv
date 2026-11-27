@@ -1,0 +1,16 @@
+var1,var2,r,abs_r
+N_Ratio,P_Ratio,0.96,0.96
+P_Ratio,K_Ratio,0.82,0.82
+Nitrogen,Potassium,0.75,0.75
+N_Ratio,K_Ratio,0.69,0.69
+Photoperiod,Light_Hours,-0.59,0.59
+Light_Intensity,Potassium,0.58,0.58
+Yield,Soil_Type,0.49,0.49
+Fertility,Nitrogen,0.48,0.48
+Rainfall,Yield,-0.48,0.48
+Rh,Phosphorus,-0.47,0.47
+Temperature,Yield,0.46,0.46
+Yield,N_Ratio,0.45,0.45
+Fertility,Soil_Type,-0.42,0.42
+Yield,P_Ratio,0.42,0.42
+Phosphorus,Potassium,0.4,0.4
