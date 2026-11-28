@@ -1,0 +1,6 @@
+# Rename this file to .env and enter your own local MySQL credentials.
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=agroflow_db
+DB_USER=YOUR_MYSQL_USERNAME
+DB_PASSWORD=YOUR_MYSQL_PASSWORD
