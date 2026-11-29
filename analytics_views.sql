@@ -20,6 +20,7 @@ SELECT
     ROUND(AVG(w.temperature_2m), 2) AS avg_temperature,
     ROUND(AVG(w.relative_humidity_2m), 2) AS avg_humidity,
     ROUND(SUM(w.precipitation), 2) AS total_precipitation,
+    ROUND(SUM(w.et0_fao_evapotranspiration), 2) AS total_et0_mm,
     ROUND(AVG(w.wind_speed_10m), 2) AS avg_wind_speed,
     ROUND(AVG(w.soil_moisture_0_to_7cm), 4) AS avg_soil_moisture
 FROM weather_observations w

@@ -1,4 +1,6 @@
+import json
 import os
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -8,12 +10,14 @@ from dotenv import load_dotenv
 from plotly.subplots import make_subplots
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from ml.dashboard_data import load_local_dashboard_data
 
 # =====================================================================
 # CONFIGURATION
 # =====================================================================
 
 load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 st.set_page_config(
     page_title="AgroFlow | Smart Agriculture",
@@ -179,6 +183,12 @@ def load_data(query: str) -> pd.DataFrame:
     return df
 
 
+@st.cache_resource(show_spinner="Loading weather forecast model...")
+def load_weather_bundle(model_path: str):
+    import joblib
+    return joblib.load(model_path)
+
+
 # =====================================================================
 # HELPERS
 # =====================================================================
@@ -267,18 +277,27 @@ def show(fig):
 # LOAD DATA
 # =====================================================================
 
-try:
-    irrigation_all = load_data(IRRIGATION_QUERY)
-    weather_all = load_data(WEATHER_QUERY)
-except Exception as error:
-    st.error("AgroFlow could not load data from the database.")
-    st.caption("Check your .env settings and that the database is reachable.")
-    with st.expander("Technical details"):
-        st.exception(error)
-    st.stop()
+database_ready = all(os.getenv(key) for key in ["DB_USER", "DB_PASSWORD", "DB_HOST", "DB_NAME"])
+data_source_label = "Bundled historical CSVs"
+if database_ready:
+    try:
+        irrigation_all = load_data(IRRIGATION_QUERY)
+        weather_all = load_data(WEATHER_QUERY)
+        data_source_label = "MySQL analytics views"
+    except Exception as error:
+        st.warning("Database unavailable; showing bundled historical CSVs instead.")
+        with st.expander("Database technical details"):
+            st.exception(error)
+        irrigation_all, weather_all = load_local_dashboard_data(PROJECT_ROOT)
+else:
+    irrigation_all, weather_all = load_local_dashboard_data(PROJECT_ROOT)
 
+if (irrigation_all.empty or weather_all.empty) and data_source_label == "MySQL analytics views":
+    st.warning("The database analytics views are empty; showing the bundled historical CSV demo instead.")
+    irrigation_all, weather_all = load_local_dashboard_data(PROJECT_ROOT)
+    data_source_label = "Bundled historical CSVs"
 if irrigation_all.empty or weather_all.empty:
-    st.warning("The analytics views returned no rows yet. Check back once sensors report data.")
+    st.error("No dashboard data is available in either the database views or bundled CSV files.")
     st.stop()
 
 # =====================================================================
@@ -288,6 +307,7 @@ if irrigation_all.empty or weather_all.empty:
 with st.sidebar:
     st.markdown("## 🌱 AgroFlow")
     st.caption("Smart agriculture analytics")
+    st.caption(f"Data source: {data_source_label}")
     st.divider()
 
     min_date = min(irrigation_all["reading_date"].min(), weather_all["reading_date"].min()).date()
@@ -317,6 +337,7 @@ with st.sidebar:
     st.divider()
     if st.button("Refresh data", width="stretch"):
         st.cache_data.clear()
+        st.cache_resource.clear()
         st.rerun()
     st.caption(f"Data available: {min_date:%b %d, %Y} – {max_date:%b %d, %Y}")
     st.caption("Cached for 5 minutes.")
@@ -386,8 +407,8 @@ st.write("")
 # TABS
 # =====================================================================
 
-tab_overview, tab_irrigation, tab_weather, tab_data = st.tabs(
-    ["Overview", "Irrigation", "Weather", "Data"]
+tab_overview, tab_irrigation, tab_weather, tab_ml, tab_data = st.tabs(
+    ["Overview", "Irrigation", "Weather", "ML Intelligence", "Data"]
 )
 
 # ---------------- OVERVIEW ----------------
@@ -459,6 +480,14 @@ with tab_weather:
         show(bar_chart(weather, "reading_date", "total_precipitation",
                        "Daily precipitation", color="location_name",
                        y_title="mm", height=340))
+        if "avg_soil_moisture" in weather.columns:
+            show(line_chart(weather, "reading_date", "avg_soil_moisture",
+                            "Topsoil moisture by location", color="location_name",
+                            window=smoothing, y_title="m³/m³", height=320))
+        if "total_et0_mm" in weather.columns:
+            show(line_chart(weather, "reading_date", "total_et0_mm",
+                            "Daily reference evapotranspiration (ET₀)", color="location_name",
+                            window=smoothing, y_title="mm/day", height=320))
 
         # Per-location summary table
         summary = (
@@ -481,6 +510,102 @@ with tab_weather:
         )
         st.subheader("Location summary")
         st.dataframe(summary, width="stretch", hide_index=True)
+
+# ---------------- ML INTELLIGENCE ----------------
+with tab_ml:
+    st.subheader("Irrigation pump-state model")
+    st.caption("This classifier estimates historical pump ON/OFF labels; it does not calculate a water volume or crop water requirement.")
+    ml_dir = PROJECT_ROOT / "ml" / "artifacts"
+    pump_report_path = ml_dir / "evaluation_report.json"
+    if not pump_report_path.exists():
+        st.warning("Pump model evaluation report is not present. Run `python ml/train_irrigation_model.py`.")
+    else:
+        pump_report = json.loads(pump_report_path.read_text())
+        pump_name = pump_report.get("selected_model_by_validation_f1_then_balanced_accuracy", "random_forest")
+        pump_scores = pump_report.get("held_out_test_metrics", {}).get(pump_name, {})
+        p1, p2, p3, p4 = st.columns(4)
+        p1.metric("Held-out accuracy", f"{pump_scores.get('accuracy', 0):.1%}")
+        p2.metric("Balanced accuracy", f"{pump_scores.get('balanced_accuracy', 0):.1%}")
+        p3.metric("ROC AUC", f"{pump_scores.get('roc_auc', 0):.3f}")
+        p4.metric("Pump ON F1", f"{pump_scores.get('f1_on', 0):.3f}")
+        st.caption(f"Validation-selected pump model: {pump_name.replace('_', ' ').title()}. Metrics above are from the later chronological test set.")
+        st.warning("The current pump classifier is near chance. Do not use it for field actuation or as a reliable irrigation recommendation.")
+        cm_col, report_col = st.columns([1, 1])
+        with cm_col:
+            cm_path = ml_dir / "confusion_matrix.png"
+            if cm_path.exists():
+                st.image(str(cm_path), caption="Confusion matrix on the later chronological test period", width="stretch")
+            else:
+                st.info("Confusion matrix will appear after retraining the pump model.")
+        with report_col:
+            class_report_path = ml_dir / "classification_report.json"
+            if class_report_path.exists():
+                class_report = json.loads(class_report_path.read_text())
+                class_table = pd.DataFrame(class_report).T
+                st.markdown("**Per-class held-out classification report**")
+                st.dataframe(class_table.round(3), width="stretch")
+            st.caption(f"Test interval: {pump_report['dataset_audit']['split']['test']['start']} to {pump_report['dataset_audit']['split']['test']['end']}")
+
+    st.divider()
+    st.subheader("Archived weather and soil — next-hour model")
+    st.caption("The separate 3-location hourly Open-Meteo archive supports an experimental next-hour forecast. It is not live sensor data or a current weather forecast, and it is not joined to the pump labels.")
+    weather_model_dir = ml_dir / "weather_forecast"
+    weather_metrics_path = weather_model_dir / "model_comparison.csv"
+    weather_raw_path = PROJECT_ROOT / "data_ingestion/data/raw/weather_soil_delta_multi.csv"
+    weather_model_path = weather_model_dir / "weather_forecast_model.joblib"
+    if not weather_model_path.exists() or not weather_metrics_path.exists():
+        st.info("Train the separate weather model with `python ml/weather_forecast.py` to populate this section.")
+    else:
+        wm = pd.read_csv(weather_metrics_path)
+        weather_report_path = weather_model_dir / "evaluation_report.json"
+        weather_report = json.loads(weather_report_path.read_text()) if weather_report_path.exists() else {}
+        selected_weather_model = weather_report.get("selected_deployment_model")
+        if selected_weather_model:
+            target_selection = weather_report.get("selected_model_by_target", {})
+            selected_detail = ", ".join(f"{target}: {name}" for target, name in target_selection.items())
+            detail_text = f" Target-wise choices: {selected_detail}." if selected_detail else ""
+            st.caption(f"Deployment candidate selected on a chronological validation subset: {selected_weather_model}.{detail_text} Final-period metrics below are held out and were not used for model selection.")
+        st.markdown("**Chronological holdout metrics (forecast next hour)**")
+        st.dataframe(wm.round(4), width="stretch", hide_index=True)
+        weaker_targets = []
+        if selected_weather_model and "persistence" in weather_report.get("test_metrics", {}):
+            selected_metrics = weather_report["test_metrics"][selected_weather_model]
+            persistence_metrics = weather_report["test_metrics"]["persistence"]
+            weaker_targets = [
+                f"{target} (MAE {selected_metrics[target]['mae']:.4g} vs persistence {persistence_metrics[target]['mae']:.4g})"
+                for target in selected_metrics
+                if selected_metrics[target]["mae"] > persistence_metrics[target]["mae"]
+            ]
+        if weaker_targets:
+            st.warning("On the held-out period, the deployment candidate has higher MAE than the simple persistence baseline for: " + "; ".join(weaker_targets) + ". Interpret those forecasts cautiously.")
+        importance_chart = weather_model_dir / "weather_permutation_importance.png"
+        if importance_chart.exists():
+            st.image(str(importance_chart), caption="Permutation sensitivity on a sample of the chronological test period (positive means higher MAE after shuffling). Correlated variables can share importance; this is not causal attribution.", width="stretch")
+        if weather_raw_path.exists():
+            try:
+                from ml.weather_forecast import predict_next_hour
+                weather_raw = pd.read_csv(weather_raw_path, parse_dates=["time"])
+                locations_for_model = sorted(weather_raw["location"].dropna().unique())
+                chosen_location = st.selectbox("Weather replay location", locations_for_model)
+                loc_data = weather_raw[weather_raw["location"] == chosen_location].sort_values("time")
+                replay_days = sorted(loc_data["time"].dt.date.unique())
+                replay_day = st.selectbox("Historical replay date", replay_days, index=len(replay_days) - 1, format_func=lambda x: x.strftime("%Y-%m-%d"))
+                day_rows = loc_data[loc_data["time"].dt.date == replay_day]
+                replay_time = st.selectbox("Forecast from hour", day_rows["time"].tolist(), index=len(day_rows) - 1, format_func=lambda x: x.strftime("%Y-%m-%d %H:%M"))
+                history = loc_data[loc_data["time"] <= replay_time]
+                weather_bundle = load_weather_bundle(str(weather_model_path))
+                forecast = predict_next_hour(history, bundle=weather_bundle, location=chosen_location)
+                st.caption(f"Historical replay at {chosen_location}, using observations through {replay_time:%Y-%m-%d %H:%M}. Forecast horizon: one hour. This is an archive demonstration, not a forecast for today.")
+                f1, f2, f3, f4 = st.columns(4)
+                f1.metric("Soil moisture 0–7 cm", f"{forecast['soil_moisture_0_to_7cm']:.3f} m³/m³")
+                f2.metric("Precipitation", f"{forecast['precipitation']:.3f} mm")
+                f3.metric("ET₀", f"{forecast['et0_fao_evapotranspiration']:.3f} mm")
+                f4.metric("Air temperature", f"{forecast['temperature_2m']:.1f} °C")
+                st.caption("Forecasts are one-hour-ahead experimental predictions from archived model-derived data; do not use them alone to schedule irrigation.")
+            except Exception as error:
+                st.error("Weather forecast could not be loaded. Retrain the weather model and verify its artifact version.")
+                with st.expander("Technical details"):
+                    st.exception(error)
 
 # ---------------- DATA ----------------
 with tab_data:
