@@ -1,0 +1,73 @@
+{
+  "rows_modelled": 15790,
+  "raw_rows": 16128,
+  "features": [
+    "soil_resistance",
+    "temperature_C",
+    "humidity_pct",
+    "rain_flag",
+    "hour_sin",
+    "hour_cos",
+    "dayofyear_sin",
+    "dayofyear_cos",
+    "dayofweek_sin",
+    "dayofweek_cos"
+  ],
+  "base_sensor_features": [
+    "soil_resistance",
+    "temperature_C",
+    "humidity_pct",
+    "rain_flag"
+  ],
+  "numeric_summary": {
+    "soil_resistance": {
+      "count": 15790.0,
+      "mean": 596.556,
+      "std": 114.3261,
+      "min": 400.04,
+      "25%": 498.5975,
+      "50%": 591.4675,
+      "75%": 695.245,
+      "max": 800.0
+    },
+    "temperature_C": {
+      "count": 15790.0,
+      "mean": 26.2445,
+      "std": 9.2185,
+      "min": 5.66,
+      "25%": 20.84,
+      "50%": 26.25,
+      "75%": 32.5575,
+      "max": 46.49
+    },
+    "humidity_pct": {
+      "count": 15790.0,
+      "mean": 59.383,
+      "std": 17.2427,
+      "min": 30.0,
+      "25%": 44.53,
+      "50%": 58.98,
+      "75%": 74.25,
+      "max": 90.0
+    },
+    "rain_flag": {
+      "count": 15790.0,
+      "mean": 0.2972,
+      "std": 0.4565,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 1.0,
+      "max": 1.0
+    }
+  },
+  "feature_correlation_with_pump_actual": {
+    "soil_resistance": -0.003154370717698943,
+    "temperature_C": -0.011642604274949902,
+    "humidity_pct": 0.017908727643403653,
+    "rain_flag": 0.004977249954556227
+  },
+  "duplicate_resolution": "Median of sensor inputs for repeated timestamps with identical labels; exclude the entire timestamp group when pump_actual labels conflict.",
+  "adjacent_exact_hour_label_agreement": 0.5116086762928567,
+  "adjacent_exact_hour_pairs": 15721
+}

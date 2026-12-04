@@ -1,0 +1,296 @@
+{
+  "title": "One-hour-ahead weather and near-surface soil forecasts",
+  "data_provenance": "Archived/model-derived weather data retrieved through Open-Meteo Archive API; not confirmed farm sensor readings.",
+  "input_path": "/home/ubuntu/work/agroflow/AgroFlow-Depi-team--main/data_ingestion/data/raw/weather_soil_delta_multi.csv",
+  "rows": 131472,
+  "supervised_rows": 130965,
+  "locations": {
+    "Dakahlia": 43824,
+    "Gharbia": 43824,
+    "KafrElSheikh": 43824
+  },
+  "time_start": "2021-01-01T00:00:00",
+  "time_end": "2025-12-31T23:00:00",
+  "missing_values": 0,
+  "duplicate_location_time_rows": 0,
+  "targets": [
+    "temperature_2m",
+    "precipitation",
+    "et0_fao_evapotranspiration",
+    "soil_moisture_0_to_7cm"
+  ],
+  "forecast_horizon": "one hour; features use observations at target_time - 1 hour and earlier",
+  "feature_engineering": {
+    "lags_hours": [
+      0,
+      1,
+      24,
+      168
+    ],
+    "rolling_means_hours": [
+      6,
+      24
+    ],
+    "calendar_terms": [
+      "hour of day sin/cos",
+      "day of year sin/cos",
+      "day of week sin/cos"
+    ],
+    "categorical": [
+      "location"
+    ],
+    "lagging_group": "location"
+  },
+  "split": {
+    "method": "global chronological last 20% unique source timestamps; all locations at each timestamp stay together",
+    "train_last_feature_time": "2025-01-02T03:00:00",
+    "test_first_feature_time": "2025-01-02T04:00:00",
+    "test_first_target_time": "2025-01-02T05:00:00",
+    "test_last_target_time": "2025-12-31T23:00:00",
+    "train_rows": 104772,
+    "test_rows": 26193,
+    "train_unique_timestamps": 34924,
+    "test_unique_timestamps": 8731
+  },
+  "test_metrics": {
+    "hist_gradient_boosting": {
+      "temperature_2m": {
+        "mae": 0.3443026464294076,
+        "rmse": 0.5208850802743901,
+        "r2": 0.9949096331585943
+      },
+      "precipitation": {
+        "mae": 0.008388985599432838,
+        "rmse": 0.09756549356922582,
+        "r2": 0.088961338561376,
+        "wet_event_threshold_mm": 0.1,
+        "wet_event_precision": 0.5080213903743316,
+        "wet_event_recall": 0.29874213836477986,
+        "wet_event_f1": 0.37623762376237624,
+        "critical_success_index": 0.23170731707317074,
+        "wet_observations": 318,
+        "wet_prediction_bias_mm": -0.32529475834349036
+      },
+      "et0_fao_evapotranspiration": {
+        "mae": 0.011901700515766495,
+        "rmse": 0.02044743753586016,
+        "r2": 0.9931150176359183
+      },
+      "soil_moisture_0_to_7cm": {
+        "mae": 0.0011731231720292612,
+        "rmse": 0.003202240558408396,
+        "r2": 0.9757750361407875
+      }
+    },
+    "extra_trees": {
+      "temperature_2m": {
+        "mae": 0.3435702893946578,
+        "rmse": 0.5250430974615887,
+        "r2": 0.9948280400671126
+      },
+      "precipitation": {
+        "mae": 0.008799212525187183,
+        "rmse": 0.0965085483171927,
+        "r2": 0.10859332559288926,
+        "wet_event_threshold_mm": 0.1,
+        "wet_event_precision": 0.4377224199288256,
+        "wet_event_recall": 0.3867924528301887,
+        "wet_event_f1": 0.41068447412353926,
+        "critical_success_index": 0.25840336134453784,
+        "wet_observations": 318,
+        "wet_prediction_bias_mm": -0.32399032598445804
+      },
+      "et0_fao_evapotranspiration": {
+        "mae": 0.011424548837360398,
+        "rmse": 0.020149837814374988,
+        "r2": 0.9933139724533747
+      },
+      "soil_moisture_0_to_7cm": {
+        "mae": 0.0015061798642161872,
+        "rmse": 0.0035660409833869976,
+        "r2": 0.969958065818832
+      }
+    },
+    "persistence": {
+      "temperature_2m": {
+        "mae": 1.1242622074600086,
+        "rmse": 1.446750657894062,
+        "r2": 0.9607307486166303
+      },
+      "precipitation": {
+        "mae": 0.006810980032833199,
+        "rmse": 0.11298337321072777,
+        "r2": -0.2217247982051247,
+        "wet_event_threshold_mm": 0.1,
+        "wet_event_precision": 0.46540880503144655,
+        "wet_event_recall": 0.46540880503144655,
+        "wet_event_f1": 0.46540880503144655,
+        "critical_success_index": 0.30327868852459017,
+        "wet_observations": 318,
+        "wet_prediction_bias_mm": -0.16572327044025154
+      },
+      "et0_fao_evapotranspiration": {
+        "mae": 0.05208758065131906,
+        "rmse": 0.07587217960437494,
+        "r2": 0.9052039650173916
+      },
+      "soil_moisture_0_to_7cm": {
+        "mae": 0.0006481884472950788,
+        "rmse": 0.002863466884594218,
+        "r2": 0.9806295566906947
+      }
+    },
+    "seasonal_naive_24h": {
+      "temperature_2m": {
+        "mae": 1.2784866185622112,
+        "rmse": 1.9114999188677078,
+        "r2": 0.9314489971009148
+      },
+      "precipitation": {
+        "mae": 0.009743061123200855,
+        "rmse": 0.1380636858066797,
+        "r2": -0.8243293373844203,
+        "wet_event_threshold_mm": 0.1,
+        "wet_event_precision": 0.09433962264150944,
+        "wet_event_recall": 0.09433962264150944,
+        "wet_event_f1": 0.09433962264150944,
+        "critical_success_index": 0.04950495049504951,
+        "wet_observations": 318,
+        "wet_prediction_bias_mm": -0.35880503144654086
+      },
+      "et0_fao_evapotranspiration": {
+        "mae": 0.027653571564921927,
+        "rmse": 0.04590949184652925,
+        "r2": 0.9652919652686862
+      },
+      "soil_moisture_0_to_7cm": {
+        "mae": 0.00655213224907418,
+        "rmse": 0.011184261047817896,
+        "r2": 0.7044916067181307
+      }
+    },
+    "target_specific_hybrid": {
+      "temperature_2m": {
+        "mae": 0.3435702893946578,
+        "rmse": 0.5250430974615887,
+        "r2": 0.9948280400671126
+      },
+      "precipitation": {
+        "mae": 0.006810980032833199,
+        "rmse": 0.11298337321072777,
+        "r2": -0.2217247982051247,
+        "wet_event_threshold_mm": 0.1,
+        "wet_event_precision": 0.46540880503144655,
+        "wet_event_recall": 0.46540880503144655,
+        "wet_event_f1": 0.46540880503144655,
+        "critical_success_index": 0.30327868852459017,
+        "wet_observations": 318,
+        "wet_prediction_bias_mm": -0.16572327044025154
+      },
+      "et0_fao_evapotranspiration": {
+        "mae": 0.011424548837360398,
+        "rmse": 0.020149837814374988,
+        "r2": 0.9933139724533747
+      },
+      "soil_moisture_0_to_7cm": {
+        "mae": 0.0006481884472950788,
+        "rmse": 0.002863466884594218,
+        "r2": 0.9806295566906947
+      }
+    }
+  },
+  "selected_deployment_model": "target_specific_hybrid",
+  "scikit_learn_version": "1.5.2",
+  "selected_model_by_target": {
+    "temperature_2m": "extra_trees",
+    "precipitation": "persistence",
+    "et0_fao_evapotranspiration": "extra_trees",
+    "soil_moisture_0_to_7cm": "persistence"
+  },
+  "model_selection": {
+    "method": "lowest validation MAE selected independently per target from HGB, ExtraTrees, and persistence; validation is the chronological tail of the first 80% timestamps",
+    "validation_start": "2024-07-04T06:00:00",
+    "validation_mae_overall": {
+      "hist_gradient_boosting": 0.09045183910175231,
+      "extra_trees": 0.08650815075033297
+    },
+    "validation_normalized_mae_overall": {
+      "hist_gradient_boosting": 0.08852849696544102,
+      "extra_trees": 0.1017369573734844
+    },
+    "validation_metrics_by_candidate_and_target": {
+      "persistence": {
+        "temperature_2m": {
+          "mae": 1.0978546342953122
+        },
+        "precipitation": {
+          "mae": 0.003252404947320202,
+          "wet_event_f1": 0.36134453781512604
+        },
+        "et0_fao_evapotranspiration": {
+          "mae": 0.05325927622537791
+        },
+        "soil_moisture_0_to_7cm": {
+          "mae": 0.0002041533058482211
+        }
+      },
+      "hist_gradient_boosting": {
+        "temperature_2m": {
+          "mae": 0.3401658360725919
+        },
+        "precipitation": {
+          "mae": 0.005639214707930732,
+          "wet_event_f1": 0.31413612565445026
+        },
+        "et0_fao_evapotranspiration": {
+          "mae": 0.011049503899302218
+        },
+        "soil_moisture_0_to_7cm": {
+          "mae": 0.0049528017271844435
+        }
+      },
+      "extra_trees": {
+        "temperature_2m": {
+          "mae": 0.32337616196374663
+        },
+        "precipitation": {
+          "mae": 0.006056784475199371,
+          "wet_event_f1": 0.30414746543778803
+        },
+        "et0_fao_evapotranspiration": {
+          "mae": 0.01040527181874898
+        },
+        "soil_moisture_0_to_7cm": {
+          "mae": 0.006194384743636856
+        }
+      }
+    },
+    "global_model_for_compatibility_and_sensitivity": "hist_gradient_boosting"
+  },
+  "selection_note": "Each forecast target selects the lowest-MAE candidate using only the earlier chronological validation segment, including persistence. The final chronological 20% remains untouched until reporting. The deployment bundle includes both learned candidates and applies the selected candidate separately per target.",
+  "rainfall_metrics": {
+    "definition": "rain event >= 0.1 mm in the next hour; predicted event uses same threshold on clipped point forecast",
+    "included": [
+      "MAE",
+      "RMSE",
+      "R2",
+      "wet-event precision/recall/F1",
+      "critical success index",
+      "wet-event prediction bias"
+    ]
+  },
+  "limitations": [
+    "Open-Meteo Archive API values are archived/model-derived weather data, not confirmed observations from farm sensors; API/model revisions and grid-cell-to-field mismatch may apply.",
+    "Locations are administrative point coordinates, not individual field or sensor identities; no farm-level calibration, crop, soil profile, irrigation schedule, or management inputs are included.",
+    "The global chronological holdout tests later timestamps at the same three locations only; it does not establish transfer to unseen fields, years, or future operational conditions.",
+    "Hourly rainfall is extremely sparse in this archive. Wet-event scores depend on a 0.1 mm threshold and should be interpreted alongside the strong dry-hour prevalence and continuous-error metrics.",
+    "Predictions are one-step point forecasts, not uncertainty intervals or irrigation recommendations. Physical clipping only constrains outputs; it does not prove accuracy or agronomic suitability.",
+    "Deployment estimator is refit on all available valid data after evaluation; its future generalization is not measured by the reported test scores."
+  ],
+  "outputs": {
+    "report_json": "/home/ubuntu/work/agroflow/AgroFlow-Depi-team--main/ml/artifacts/weather_forecast/evaluation_report.json",
+    "metrics_csv": "/home/ubuntu/work/agroflow/AgroFlow-Depi-team--main/ml/artifacts/weather_forecast/model_comparison.csv",
+    "forecast_preview_csv": "/home/ubuntu/work/agroflow/AgroFlow-Depi-team--main/ml/artifacts/weather_forecast/forecast_preview.csv",
+    "model_bundle": "/home/ubuntu/work/agroflow/AgroFlow-Depi-team--main/ml/artifacts/weather_forecast/weather_forecast_model.joblib"
+  }
+}

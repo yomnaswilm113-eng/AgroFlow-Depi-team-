@@ -1,0 +1,81 @@
+{
+  "model": "target-specific hybrid",
+  "selected_model_by_target": {
+    "temperature_2m": "extra_trees",
+    "precipitation": "persistence",
+    "et0_fao_evapotranspiration": "extra_trees",
+    "soil_moisture_0_to_7cm": "persistence"
+  },
+  "data_source": "Open-Meteo Archive API-derived, model-based data; not confirmed farm sensor readings",
+  "test_start": "2025-01-02T04:00:00",
+  "test_sample_rows": 1024,
+  "repeats": 3,
+  "permutation_method": "shuffle one feature at a time within location on held-out chronological test sample; shuffle location globally",
+  "average_relative_mae_increase_top_features": [
+    {
+      "feature": "soil_moisture_0_to_7cm__lag0",
+      "relative_mae_increase_pct": 636.4423808986946
+    },
+    {
+      "feature": "temperature_2m__lag0",
+      "relative_mae_increase_pct": 324.16447942748994
+    },
+    {
+      "feature": "et0_fao_evapotranspiration__lag0",
+      "relative_mae_increase_pct": 137.71357302982855
+    },
+    {
+      "feature": "shortwave_radiation__lag0",
+      "relative_mae_increase_pct": 130.91060438294505
+    },
+    {
+      "feature": "hour_sin",
+      "relative_mae_increase_pct": 106.09700619984261
+    },
+    {
+      "feature": "shortwave_radiation__lag24",
+      "relative_mae_increase_pct": 97.45495784650369
+    },
+    {
+      "feature": "shortwave_radiation__lag168",
+      "relative_mae_increase_pct": 65.79887453758413
+    },
+    {
+      "feature": "hour_cos",
+      "relative_mae_increase_pct": 53.1379009472451
+    },
+    {
+      "feature": "temperature_2m__lag1",
+      "relative_mae_increase_pct": 45.00925439610895
+    },
+    {
+      "feature": "temperature_2m__lag24",
+      "relative_mae_increase_pct": 25.412964551510267
+    },
+    {
+      "feature": "soil_temperature_0_to_7cm__lag0",
+      "relative_mae_increase_pct": 18.22111033859742
+    },
+    {
+      "feature": "precipitation__lag0",
+      "relative_mae_increase_pct": 12.246006882463789
+    },
+    {
+      "feature": "et0_fao_evapotranspiration__lag24",
+      "relative_mae_increase_pct": 9.982519808559797
+    },
+    {
+      "feature": "shortwave_radiation__mean6",
+      "relative_mae_increase_pct": 8.351368559200326
+    },
+    {
+      "feature": "temperature_2m__mean24",
+      "relative_mae_increase_pct": 7.644757079374761
+    },
+    {
+      "feature": "relative_humidity_2m__lag0",
+      "relative_mae_increase_pct": 6.8598655644598185
+    }
+  ],
+  "caveat": "Sensitivity results depend on correlated predictors and one test sample; they are not causal explanations or generalization guarantees."
+}
