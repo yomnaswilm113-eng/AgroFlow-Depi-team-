@@ -1,0 +1,6 @@
+
+# Large regenerable model binaries (retrain with the scripts in ml/)
+ml/artifacts/irrigation_model.joblib
+ml/artifacts/weather_forecast/weather_forecast_model.joblib
+__pycache__/
+*.pyc
